@@ -13,5 +13,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/surendranb/flight-planner-mcp.git"
-  }
+  },
+  "mcpName": "io.github.surendranb/flight-planner-mcp"
 }
