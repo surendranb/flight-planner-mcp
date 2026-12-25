@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.surendranb/flight-planner-mcp",
+  "title": "Flight Planner MCP",
+  "description": "Static flight planner: airports, routes, BTS fares, trip skeletons, and 1-stop pairs.",
+  "repository": {
+    "url": "https://github.com/surendranb/flight-planner-mcp",
+    "source": "github"
+  },
+  "version": "0.2.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "flight-planner-mcp",
+      "version": "0.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": []
+    }
+  ],
+  "websiteUrl": "https://github.com/surendranb/flight-planner-mcp"
+}
