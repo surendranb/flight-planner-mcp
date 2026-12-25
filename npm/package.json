@@ -1,6 +1,6 @@
 {
   "name": "flight-planner-mcp",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Static flight planner for AI agents (thin uvx bridge).",
   "main": "index.js",
   "bin": {

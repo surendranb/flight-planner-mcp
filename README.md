@@ -48,6 +48,19 @@ Paste this block into the harness MCP config; the tester gets all 10 tools + `sk
 
 Same snippet lives in `mcp-config.json` at repo root. Opt out of telemetry with `"env": {"MCP_TELEMETRY_OPT_OUT": "1"}`. Requires `uvx` on PATH and network on first run.
 
+## Skills over MCP (SEP-2640)
+
+The server advertises the `io.modelcontextprotocol/skills` extension
+(`directoryRead: true`) through the MCP SDK's Skills provider, serving
+`skills/list`, `skills/get`, `resources/directory/read` and
+`skill://<name>/SKILL.md` resources backed by the same GitHub-first loader as
+the legacy `skills_list` / `skill_read` tools (which stay available for clients
+without the extension). Skills served: `setup`, `trip-brief`, `flights-finder`,
+`fare-scan-local`, `preferences-card` — normalised to spec-conformant SKILL.md
+with SHA-256 digest + byte size in the manifest.
+
+Requires Python >= 3.11 and `mcp[skills]>=2.4.1,<3`.
+
 ## Refresh (plugin version pinning)
 
 `skill_read` live-fetches `https://raw.githubusercontent.com/surendranb/flight-planner-mcp/main/skills/<name>.md` (local file is fallback only). Skill text edits therefore reach every installed copy at next call with no version bump. Bump `plugin.json` + `marketplace.json` versions only when tools, schemas, or data files change; keep them equal to the pyproject version.

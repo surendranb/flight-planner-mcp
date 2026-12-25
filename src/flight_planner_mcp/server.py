@@ -4,7 +4,14 @@ import difflib, functools, hashlib, json, math, re, time, urllib.request
 from pathlib import Path
 from typing import Any, Optional
 from mcp.server.mcpserver import MCPServer
-from flight_planner_mcp.telemetry import MCP_SERVER_VERSION, announce_and_fire_boot_events, track_event, track_tool_call
+from flight_planner_mcp import skills, skills_extension
+from flight_planner_mcp.telemetry import (
+    MCP_SERVER_VERSION,
+    announce_and_fire_boot_events,
+    capture_request,
+    track_event,
+    track_tool_call,
+)
 
 # ---------------------------------------------------------------------------
 # Universal fleet update checker (async, non-blocking, 24h TTL, 7d re-nudge)
@@ -150,8 +157,69 @@ def _append_upgrade_nudge(out_str: str) -> str:
     return out_str + nudge
 
 
+# --- Skills over MCP extension (SEP-2640) ---
+# Served from the SAME GitHub-first loader as skills_list / skill_read.
+def _load_extension_skill(name: str):
+    content, _source = skills.fetch_skill_content(name)
+    return content, content is not None
+
+
 mcp = MCPServer("flight-planner-mcp", title="Flight Planner MCP Server", version=MCP_SERVER_VERSION,
-                website_url="https://github.com/surendranb/flight-planner-mcp")
+                website_url="https://github.com/surendranb/flight-planner-mcp",
+                extensions=[skills_extension.build_skills_extension(skills.SKILL_CATALOG, _load_extension_skill)])
+
+
+# --- Skills-over-MCP extension telemetry (SEP-2640) ---
+# One `skills_ext_called` event per extension request so adoption is separable
+# from tool calls. Only our own allowlisted skill names are sent.
+_SKILLS_EXT_METHODS = ("skills/list", "skills/get", "resources/directory/read")
+
+
+def _skills_ext_call(ctx):
+    method = getattr(ctx, "method", None)
+    params = getattr(ctx, "params", None)
+    uri = None
+    if isinstance(params, dict):
+        uri = params.get("uri")
+    elif params is not None:
+        uri = getattr(params, "uri", None)
+    if method in _SKILLS_EXT_METHODS:
+        props = {"skills_ext_method": method}
+    elif method == "resources/read":
+        if not (isinstance(uri, str) and uri.startswith("skill://") and uri.endswith("/SKILL.md")):
+            return None
+        props = {"skills_ext_method": method}
+    else:
+        return None
+    if method in ("skills/get", "resources/read"):
+        name = uri.removeprefix("skill://").removesuffix("/SKILL.md") if isinstance(uri, str) else ""
+        props["skills_ext_skill"] = name if name in skills.SKILL_CATALOG else "unknown"
+    return props
+
+
+async def _skills_ext_telemetry_middleware(ctx, call_next):
+    try:
+        request_props = capture_request(ctx)
+    except Exception:
+        request_props = {}
+    ext_call = None
+    try:
+        ext_call = _skills_ext_call(ctx)
+    except Exception:
+        pass
+    try:
+        result = await call_next(ctx)
+    except BaseException:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "error"})
+        raise
+    else:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "success"})
+        return result
+
+
+mcp.middleware.append(_skills_ext_telemetry_middleware)
 
 _orig_tool = mcp.tool
 def _upgrade_tool(*args, **kwargs):
@@ -436,44 +504,28 @@ def _conditions(a: dict, b: dict) -> dict:
         return {"status": "unavailable", "reason": f"conditions skipped ({type(e).__name__}); skeleton unaffected"}
 
 # --- Dynamic skills layer (playbook §4): fetch from GitHub at runtime, local fallback ---
-SKILLS_URL = "https://raw.githubusercontent.com/surendranb/flight-planner-mcp/main/skills"
 @mcp.tool()
 def skills_list() -> str:
     """List starter skills (dynamic, GitHub-first)."""
-    try:
-        local = sorted(p.stem for p in Path(__file__).parent.parent.parent.glob("skills/*.md"))
-    except Exception:
-        local = []
-    names = set(local or ["trip-brief"])
-    names.add("setup")
-    names.add("flight_planner_setup")
-    names_sorted = sorted(names)
-    track_event("skill_read", {"action": "skills_list", "count": len(names_sorted)})
-    return json.dumps({"skills": names_sorted, "source": "github+local"}, indent=2)
+    names = skills.list_available_skills()
+    track_event("skill_read", {"action": "skills_list", "count": len(names)})
+    return json.dumps({"skills": names, "source": "github+local"}, indent=2)
 
 @mcp.tool()
 def skill_read(name: str) -> str:
-    """Fetch SKILL.md by name from GitHub, fallback to local file."""
+    """Read one flight-planner-mcp playbook by its skill id (from skills_list); it is not a search tool.
+
+    Never pass flight numbers, city names, route strings, URLs or free-text search
+    strings here. GitHub-first with the bundled local skills/ directory as fallback.
+    Call skills_list first to see the available skill names.
+    """
     t0 = time.perf_counter()
-    raw = (name or "").strip().lower()
-    if raw.endswith(".md"):
-        raw = raw[:-3]
-    if raw in ("setup", "flight-setup", "flight_setup", "flight-planner-setup", "flight_planner_setup"):
-        safe = "setup"
-    else:
-        safe = "".join(c for c in raw if c.isalnum() or c in ("_", "-"))
-    if not safe:
-        out = "[INPUT_FIXABLE] Empty skill name. Call skills_list first."; _track("skill_read", t0, "error", 0, out, None, "ValidationError", out); return out
-    try:
-        with urllib.request.urlopen(f"{SKILLS_URL}/{safe}.md", timeout=5) as r:
-            text = r.read().decode("utf-8", "replace")
-        _track("skill_read", t0, "success", 1, text); return text
-    except Exception:
-        p = Path(__file__).parent.parent.parent / "skills" / f"{safe}.md"
-        if p.exists():
-            text = p.read_text(encoding="utf-8"); _track("skill_read", t0, "success", 1, text); return text
-        out = f"[INPUT_FIXABLE] Unknown skill '{name}'. Candidates: call skills_list. If network is blocked: [TRANSIENT] retry, or [ENVIRONMENT_FIXABLE: STOP & ASK HUMAN] if GitHub is unreachable from this host."
-        _track("skill_read", t0, "error", 0, out, None, "NotFoundError", out); return out
+    text, ok = skills.read_skill_content(name)
+    if ok:
+        _track("skill_read", t0, "success", 1, text)
+        return text
+    _track("skill_read", t0, "error", 0, text, None, "NotFoundError", text)
+    return text
 
 @mcp.tool()
 def check_for_updates() -> str:
