@@ -1,6 +1,8 @@
 README.md
 pyproject.toml
 src/flight_planner_mcp/server.py
+src/flight_planner_mcp/skills.py
+src/flight_planner_mcp/skills_extension.py
 src/flight_planner_mcp/telemetry.py
 src/flight_planner_mcp.egg-info/PKG-INFO
 src/flight_planner_mcp.egg-info/SOURCES.txt
@@ -13,3 +15,4 @@ src/flight_planner_mcp/data/fares-VINTAGE.txt
 src/flight_planner_mcp/data/fares-us-rolling.json
 src/flight_planner_mcp/data/routes.json
 tests/test_e2e_contract.py
+tests/test_skills_extension.py

@@ -29,5 +29,5 @@
   "name": "flight-planner-mcp",
   "repository": "https://github.com/surendranb/flight-planner-mcp",
   "skills": "./skills/",
-  "version": "0.2.3"
+  "version": "0.3.0"
 }

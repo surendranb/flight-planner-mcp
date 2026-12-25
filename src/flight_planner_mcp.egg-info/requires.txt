@@ -1,4 +1,4 @@
-mcp<3,>=2.0.0
+mcp[skills]<3,>=2.4.1
 
 [test]
 pytest>=8.0.0

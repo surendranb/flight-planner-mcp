@@ -1,14 +1,14 @@
 [project]
 name = "flight-planner-mcp"
-version = "0.2.3"
+version = "0.3.0"
 description = "Flight planner for AI agents: airport lookup, nearby search, route check, distance, rolling BTS fare baseline, date hints, trip skeletons, ranked 1-stop/2-stop pairs. No booking."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Surendran B", email = "reachsuren@gmail.com" }]
 keywords = ["mcp", "flights", "flight-planner", "airports", "ourairports", "static", "agents"]
-classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3"]
-dependencies = ["mcp>=2.0.0,<3"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13"]
+dependencies = ["mcp[skills]>=2.4.1,<3"]
 [project.optional-dependencies]
 test = ["pytest>=8.0.0", "pytest-asyncio>=0.23.0"]
 [project.scripts]
