@@ -30,7 +30,15 @@ claude plugin install flight-planner-mcp
 
 Ships `.claude-plugin/plugin.json` (name `flight-planner-mcp`, version pinned to pyproject) + `.mcp.json`; skills resolve from `./skills/`.
 
-### Option B — any MCP harness (incl. Antigravity, zero cloning)
+### Option B — Antigravity plugin
+
+```bash
+agy plugin install https://github.com/surendranb/flight-planner-mcp
+```
+
+Ships `.antigravity-plugin/plugin.json` (used instead of the Claude manifest in Antigravity), root `mcp_config.json` (`uvx --from flight-planner-mcp==0.3.0 flight-planner-mcp`), and a bundled `assets/logo.svg`. The MCP server is namespaced as `flight-planner-mcp_planner`. Requires `uvx` on PATH and network on first run; no API keys or `variables` are needed.
+
+### Option C — any MCP harness (zero cloning)
 
 Paste this block into the harness MCP config; the tester gets all 10 tools + `skills_list`/`skill_read` with no repo checkout:
 

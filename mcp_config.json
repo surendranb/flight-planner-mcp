@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "planner": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "flight-planner-mcp==0.3.0",
+        "flight-planner-mcp"
+      ],
+      "env": {}
+    }
+  }
+}

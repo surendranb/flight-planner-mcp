@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "flight-planner-mcp",
+  "displayName": "Flight Planner",
+  "version": "0.3.0",
+  "description": "Static flight planner for AI agents: airport lookup, route checks, BTS fare baselines, date hints, trip skeletons, and ranked 1-stop or 2-stop flight pairs.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show airports within 150 km of SFO and their IATA codes",
+    "Check the route and BTS fare baseline from JFK to LHR, then rank 1-stop and 2-stop pairs",
+    "Plan a 5-day trip skeleton from MAA to BKK with flight pairs and a fare baseline"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://github.com/surendranb/flight-planner-mcp",
+  "repository": "https://github.com/surendranb/flight-planner-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "flights",
+    "flight-planner",
+    "airports",
+    "static",
+    "agents"
+  ]
+}
