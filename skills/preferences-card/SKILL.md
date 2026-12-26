@@ -1,3 +1,8 @@
+---
+name: preferences-card
+description: "Traveler preferences card: capture home airport, cabin, max stops, date flexibility once and reuse them across briefs."
+---
+
 # Preferences Card Skill v1 (flight-planner-mcp)
 
 Use to capture traveler preferences once, reuse across briefs. Stored by the model in conversation; no server state.

@@ -158,15 +158,19 @@ def _append_upgrade_nudge(out_str: str) -> str:
 
 
 # --- Skills over MCP extension (SEP-2640) ---
-# Served from the SAME GitHub-first loader as skills_list / skill_read.
-def _load_extension_skill(name: str):
-    content, _source = skills.fetch_skill_content(name)
-    return content, content is not None
-
+# Served from the SAME GitHub-first loader (`skills.fetch_skill_content`) as
+# skills_list / skill_read, with a TTL-cached concurrent catalog.
+_SKILLS_INSTRUCTIONS = (
+    "Skills: when the client advertises the `io.modelcontextprotocol/skills` extension, "
+    "prefer the native extension — list skills with `skills/list`, then read the one you "
+    "need from `skill://<name>/SKILL.md` (or `skills/get`). The `skills_list` and "
+    "`skill_read` tools are only the fallback for clients that do not advertise the extension."
+)
 
 mcp = MCPServer("flight-planner-mcp", title="Flight Planner MCP Server", version=MCP_SERVER_VERSION,
                 website_url="https://github.com/surendranb/flight-planner-mcp",
-                extensions=[skills_extension.build_skills_extension(skills.SKILL_CATALOG, _load_extension_skill)])
+                instructions=_SKILLS_INSTRUCTIONS,
+                extensions=[skills_extension.build_skills_extension()])
 
 
 # --- Skills-over-MCP extension telemetry (SEP-2640) ---
@@ -506,7 +510,11 @@ def _conditions(a: dict, b: dict) -> dict:
 # --- Dynamic skills layer (playbook §4): fetch from GitHub at runtime, local fallback ---
 @mcp.tool()
 def skills_list() -> str:
-    """List starter skills (dynamic, GitHub-first)."""
+    """Fallback skill list for clients without the io.modelcontextprotocol/skills extension.
+
+    If the client advertises the extension, use the native `skills/list` method
+    and read `skill://<name>/SKILL.md` instead.
+    """
     names = skills.list_available_skills()
     track_event("skill_read", {"action": "skills_list", "count": len(names)})
     return json.dumps({"skills": names, "source": "github+local"}, indent=2)
@@ -515,6 +523,9 @@ def skills_list() -> str:
 def skill_read(name: str) -> str:
     """Read one flight-planner-mcp playbook by its skill id (from skills_list); it is not a search tool.
 
+    Fallback for clients without the io.modelcontextprotocol/skills extension:
+    when the client advertises it, prefer `skills/list` and read
+    `skill://<name>/SKILL.md` instead.
     Never pass flight numbers, city names, route strings, URLs or free-text search
     strings here. GitHub-first with the bundled local skills/ directory as fallback.
     Call skills_list first to see the available skill names.

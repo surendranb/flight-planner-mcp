@@ -1,3 +1,8 @@
+---
+name: flights-finder
+description: "Flights finder workflow: airport lookup, static route check, great-circle distance, low-confidence date hints and trip skeletons; no live fares or booking."
+---
+
 # Flights Finder Skill v0.1 (static-only)
 
 Use for airport/route/distance questions. No live fares, no booking.

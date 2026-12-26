@@ -1,3 +1,8 @@
+---
+name: trip-brief
+description: "Trip brief playbook: resolve IATA codes, rank 1-stop/2-stop pairs, cite BTS fare baseline with vintage, and never crown a price winner without a fresh scan."
+---
+
 # Trip Brief Skill v1 (flight-planner-mcp, static-only)
 
 Use for any origin → destination planning question. No live fares, no booking.

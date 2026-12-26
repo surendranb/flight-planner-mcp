@@ -63,7 +63,7 @@ def faa_failclosed_vintage():
     assert "inference" in sk.lower()  # inferred numbers labeled inference every time
     import time as _t
     for _i in range(3):
-        gh = urllib.request.urlopen("https://raw.githubusercontent.com/surendranb/flight-planner-mcp/main/skills/trip-brief.md",
+        gh = urllib.request.urlopen("https://raw.githubusercontent.com/surendranb/flight-planner-mcp/main/skills/trip-brief/SKILL.md",
             timeout=15).read().decode("utf-8", "replace")
         if gh.strip() == sk.strip():
             break

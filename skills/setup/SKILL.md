@@ -1,3 +1,8 @@
+---
+name: setup
+description: "Setup flight-planner-mcp: zero-config quickstart, bundled datasets, and harness configuration with no API keys."
+---
+
 # Setting Up Flight Planner MCP Server
 
 A zero-configuration, privacy-preserving flight routing and planning engine for AI agents with offline airport datasets and rolling BTS fare baselines.
@@ -73,4 +78,4 @@ uvx flight-planner-mcp
 
 * **No Booking Functionality**: By design, this server plans routes and validates feasibility without booking tickets or requesting user credit cards.
 * **Update Verification**: Call `check_for_updates()` to check PyPI for newer versions and upgrade commands.
-* **Dynamic Skills**: Call `skill_read(name='trip-brief')` or `skill_read(name='setup')` for guidance on generating actionable flight briefs.
+* **Dynamic Skills**: If the client advertises `io.modelcontextprotocol/skills`, use `skills/list` and read `skill://<name>/SKILL.md` (e.g. `skill://trip-brief/SKILL.md`); otherwise call `skill_read(name='trip-brief')` or `skill_read(name='setup')` for guidance on generating actionable flight briefs.
