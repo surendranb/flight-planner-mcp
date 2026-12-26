@@ -1,3 +1,8 @@
+---
+name: fare-scan-local
+description: "Local-only fare scan checklist: give the user exact browser steps to collect live fares manually and compare them against the baseline band."
+---
+
 # Fare Scan Local Skill v1 (flight-planner-mcp, LOCAL-ONLY)
 
 Use when user asks for live prices. This bundle has zero automation deps by design.

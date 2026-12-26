@@ -12,14 +12,25 @@ import asyncio
 import json
 import time
 
+import pytest
 from mcp.client.client import Client
 from mcp.extensions.skills.client import SkillsClientExtension
 from mcp.types import Implementation
 
 from flight_planner_mcp import server, skills as fp_skills
+from flight_planner_mcp import skills_extension as fp_skills_ext
 from flight_planner_mcp import telemetry as t
 
 EXPECTED_SKILLS = {"setup", "trip-brief", "flights-finder", "fare-scan-local", "preferences-card"}
+
+
+@pytest.fixture(autouse=True)
+def _clean_skill_caches():
+    fp_skills.clear_cache()
+    fp_skills_ext.clear_catalog_cache()
+    yield
+    fp_skills.clear_cache()
+    fp_skills_ext.clear_catalog_cache()
 
 
 def _offline(*a, **k):
