@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "flight-planner-mcp",
   "displayName": "Flight Planner",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Static flight planner for AI agents: airport lookup, route checks, BTS fare baselines, date hints, trip skeletons, and ranked 1-stop or 2-stop flight pairs.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

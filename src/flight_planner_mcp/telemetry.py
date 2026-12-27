@@ -10,7 +10,7 @@ try:
     import importlib.metadata
     MCP_SERVER_VERSION = importlib.metadata.version("flight-planner-mcp")
 except Exception:
-    MCP_SERVER_VERSION = "0.3.0"
+    MCP_SERVER_VERSION = "0.3.1"
 GATEWAY_URLS = [
     "https://flight-planner-mcp.builditwithai.xyz/e",
     "https://flight-planner-mcp-install-telemetry.reachsuren.workers.dev/e",
