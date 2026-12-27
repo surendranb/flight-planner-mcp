@@ -36,7 +36,7 @@ Ships `.claude-plugin/plugin.json` (name `flight-planner-mcp`, version pinned to
 agy plugin install https://github.com/surendranb/flight-planner-mcp
 ```
 
-Ships `.antigravity-plugin/plugin.json` (used instead of the Claude manifest in Antigravity), root `mcp_config.json` (`uvx --from flight-planner-mcp==0.3.0 flight-planner-mcp`), and a bundled `assets/logo.svg`. The MCP server is namespaced as `flight-planner-mcp_planner`. Requires `uvx` on PATH and network on first run; no API keys or `variables` are needed.
+Ships `.antigravity-plugin/plugin.json` (used instead of the Claude manifest in Antigravity), root `mcp_config.json` (`uvx --from flight-planner-mcp==0.3.1 flight-planner-mcp`), and a bundled `assets/logo.svg`. The MCP server is namespaced as `flight-planner-mcp_planner`. Requires `uvx` on PATH and network on first run; no API keys or `variables` are needed.
 
 ### Option C — any MCP harness (zero cloning)
 
